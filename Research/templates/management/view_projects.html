@@ -1,0 +1,546 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+<!-- Load the custom filters -->
+
+{% block title %}View Projects{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2">
+            <!-- Sidebar content (if any) -->
+        </div>
+
+        <!-- Main content area -->
+        <div class="col-md-10">
+            <div class="d-flex justify-content-center">
+                <h3 class="mt-4 mb-4 text-center font-weight-bold">View Projects</h3> <!-- Centered Title -->
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 font-weight-bold text-primary">Projects List</h5>
+                    <a href="{% url 'export_projects_excel' %}" class="btn btn-success">
+                        <i class="fas fa-file-excel me-1"></i> Export to Excel
+                    </a>
+                </div>
+
+                <div class="card-body">
+                    <!-- Filter/Search Area -->
+                    <div class="sticky-top bg-white py-2">
+                        <div class="row">
+                            <!-- Filters -->
+                            <div class="col-md-6">
+                                <label for="filterDepartment">Filter by Department</label>
+                                <select id="filterDepartment" class="form-select mb-3">
+                                    <option value="">All</option>
+                                    {% for department in departments %}
+                                    <option value="{{ department }}">{{ department }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="filterStatus">Filter by Status</label>
+                                <select id="filterStatus" class="form-select mb-3">
+                                    <option value="">All</option>
+                                    <option value="ongoing">Ongoing</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="filterYear">Filter by Year</label>
+                                <select id="filterYear" class="form-select mb-3">
+                                    <option value="">All</option>
+                                    {% for year in years %}
+                                    <option value="{{ year }}">{{ year }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="filterProjectType">Filter by Project Type</label>
+                                <select id="filterProjectType" class="form-select mb-3">
+                                    <option value="">All</option>
+                                    <option value="Government">Government</option>
+                                    <option value="Industry Sponsored Project">Industry Sponsored Project</option>
+                                    <option value="Consultancy Project">Consultancy Project</option>
+                                    <option value="International Project">International Project</option>
+                                    <option value="Alumni Project">Alumni Project</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="filterFundingAgencyType">Filter by Funding Agency Type</label>
+                                <select id="filterFundingAgencyType" class="form-select mb-3">
+                                    <option value="">All</option>
+                                    <option value="Government Project">Government Project</option>
+                                    <option value="Non-Governmental Organization in India">Non-Governmental Organization in India</option>
+                                    <option value="International">International</option>
+                                    <option value="Industry">Industry</option>
+                                </select>
+                            </div>
+                            <!-- Search Bar -->
+                            <div class="col-md-12">
+                                <label for="searchInput">Search</label>
+                                <input type="text" id="searchInput" class="form-control" placeholder="Sanctioned Order, Project Name, or ID or PI (Name,PSRN)">
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <!-- Table Responsive Wrapper -->
+                    <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+                        <table class="table table-bordered table-hover" id="projectsTable" width="100%" cellspacing="0">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">ID</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Year of Project Sanction</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Type Of Project</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Funding Agency Type</th>
+                                    <th colspan="5" class="text-center sticky-header">Principal Investigator</th>
+                                    <th colspan="5" class="text-center sticky-header">Co. PI-1</th>
+                                    <th colspan="5" class="text-center sticky-header">Co. PI-2</th>
+                                    <th colspan="5" class="text-center sticky-header">Co. PI-3</th>
+                                    <th colspan="5" class="text-center sticky-header">Co. PI-4</th>
+                                    <th colspan="5" class="text-center sticky-header">Co. PI-5</th>
+                                    <th colspan="5" class="text-center sticky-header">Co. PI-6</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Funding Agency</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Scheme</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header project-name-header">Project Name</th>
+                                    <th colspan="3" class="text-center sticky-header">Sanctioned-Amount (Rs)</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Project Duration (Months)</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Sanctioned Date</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Project Start Date</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Project End Date</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Total Amount Received (Rs)</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Sanctioned Order</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Project Proposal</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Sanction Letter</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Status</th>
+                                    <th rowspan="2" class="align-middle text-center sticky-header">Actions</th>
+                                </tr>
+                                <tr>
+                                    <!-- Sub-columns under PI -->
+                                    <th class="text-center sticky-header">Name</th>
+                                    <th class="text-center sticky-header">PSRN</th>
+                                    <th class="text-center sticky-header">Designation</th>
+                                    <th class="text-center sticky-header">Campus</th>
+                                    <th class="text-center sticky-header">Department</th>
+                                    <!-- Repeat for Co. PI 1 to Co. PI 6 -->
+                                    {% for i in 6|get_range %}
+                                    <th class="text-center sticky-header">Name</th>
+                                    <th class="text-center sticky-header">PSRN</th>
+                                    <th class="text-center sticky-header">Designation</th>
+                                    <th class="text-center sticky-header">Campus</th>
+                                    <th class="text-center sticky-header">Department</th>
+                                    {% endfor %}
+                                    <!-- Sub-columns under Sanctioned-Amount -->
+                                    <th class="text-center sticky-header">CAPEX</th>
+                                    <th class="text-center sticky-header">RECURRING</th>
+                                    <th class="text-center sticky-header">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in projects %}
+                                <tr>
+                                    <td class="text-center">{{ project.project.id }}</td>
+                                    <td class="text-center">{{ project.project.year }}</td>
+                                    <td class="text-center">{{ project.project.get_project_type_display }}</td>
+                                    <td class="text-center">{{ project.project.get_funding_agency_type_display }}</td>
+                                    <!-- Principal Investigator -->
+                                    <td class="text-center">{{ project.project.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.department.name }}</td>
+                                    <!-- Co-PI1 -->
+                                    {% if project.project.Co_PI1 %}
+                                    <td class="text-center">{{ project.project.Co_PI1.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI1.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI1.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI1.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI1.department.name }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <!-- Co-PI2  -->
+                                    {% if project.project.Co_PI2 %}
+                                    <td class="text-center">{{ project.project.Co_PI2.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI2.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI2.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI2.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI2.department.name }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <!-- Co-PI3  -->
+                                    {% if project.project.Co_PI3 %}
+                                    <td class="text-center">{{ project.project.Co_PI3.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI3.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI3.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI3.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI3.department.name }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <!-- Co-PI4  -->
+                                    {% if project.project.Co_PI4 %}
+                                    <td class="text-center">{{ project.project.Co_PI4.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI4.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI4.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI4.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI4.department.name }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <!-- Co-PI5  -->
+                                    {% if project.project.Co_PI5 %}
+                                    <td class="text-center">{{ project.project.Co_PI5.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI5.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI5.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI5.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI5.department.name }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <!-- Co-PI6  -->
+                                    {% if project.project.Co_PI6 %}
+                                    <td class="text-center">{{ project.project.Co_PI6.Name_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI6.PSRN }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI6.Designation_PI }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI6.organization.name }}</td>
+                                    <td class="text-center">{{ project.project.Co_PI6.department.name }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+
+                                    <!-- Funding and Project Details -->
+                                    <td class="text-center">{{ project.project.funding_agency }}</td>
+                                    <td class="text-center">{{ project.project.funding_scheme }}</td>
+                                    <td class="text-center project-name-column">{{ project.project.Project_Title }}</td>
+                                    <!-- Sanctioned Amount Details -->
+                                    <td class="text-center">{{ project.project.CAPEX }}</td>
+                                    <td class="text-center">{{ project.project.OPEX }}</td>
+                                    <td class="text-center">{{ project.project.CAPEX|add:project.project.OPEX }}</td>
+                                    <!-- Additional Project Details -->
+                                    <td class="text-center">{{ project.project.project_duration }}</td>
+                                    {% if project.sanctiondate %}
+                                    <td class="text-center">{{ project.sanctiondate }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    {% if project.project.start_date %}
+                                    <td class="text-center">{{ project.project.start_date }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    {% if project.project.end_date %}
+                                    <td class="text-center">{{ project.project.end_date }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <td class="text-center">{{ project.total_received }}</td>
+                                    {% if project.project.start_date %}
+                                    <td class="text-center">{{ project.sanctionorder }}</td>
+                                    {% else %}
+                                    <td class="text-center">-</td>
+                                    {% endif %}
+                                    <td>
+                                        {% if project.project.proposal_file %}
+                                            <a href="{{ project.project.proposal_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-file-pdf me-1"></i>View File
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">No file</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if project.project.sanction_letter %}
+                                            <a href="{{ project.project.sanction_letter.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-file-pdf me-1"></i>View File
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">No file</span>
+                                        {% endif %}
+                                    </td>                                    
+                                    <td>
+                                        {% if project.project.status == 'ongoing' %}
+                                        <span class="badge bg-warning text-dark">Ongoing</span>
+                                        {% else %}
+                                        <span class="badge bg-success">Completed</span>
+                                        {% endif %}
+                                    </td>
+                                    <!-- Actions Column -->
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center align-items-center gap-2">
+                                            <a href="{% url 'edit_dates' project.project.id %}" class="btn btn-primary btn-sm">Add/Edit Dates</a>
+                                            <a href="{% url 'project_details' project.project.id %}" class="btn btn-info btn-sm">View Details</a>
+                                            {% if project.project.status == 'ongoing' %}
+                                            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#confirmModal" data-project-id="{{ project.project.id }}">Mark Completed</button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for confirming marking project as completed -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalLabel">Confirm Mark as Completed</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to mark this project as completed?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="#" id="confirmMarkCompleteBtn" class="btn btn-success">Yes, Mark Completed</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .project-name-header {
+        width: 150px; /* Adjust width as needed */
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .project-name-column {
+        width: 150px; /* Ensure the content cells match the header width */
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .sticky-header {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 1050;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Get all filter elements
+    const searchInput = document.getElementById('searchInput');
+    const filterDepartment = document.getElementById('filterDepartment');
+    const filterStatus = document.getElementById('filterStatus');
+    const filterYear = document.getElementById('filterYear');
+    const filterProjectType = document.getElementById('filterProjectType');
+    const filterFundingAgencyType = document.getElementById('filterFundingAgencyType');
+
+    // Modal handling
+    var confirmModal = document.getElementById('confirmModal');
+    if (confirmModal) {
+        confirmModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var projectId = button.getAttribute('data-project-id');
+            var confirmBtn = document.getElementById('confirmMarkCompleteBtn');
+            confirmBtn.href = confirmBtn.href.replace('0', projectId);
+        });
+    }
+
+    // Add event listeners to all filters
+    [searchInput, filterDepartment, filterStatus, filterYear, 
+     filterProjectType, filterFundingAgencyType].forEach(filter => {
+        if (filter) {
+            filter.addEventListener('change', filterTable);
+            filter.addEventListener('keyup', filterTable);
+        }
+    });
+
+    // Enhanced search function that handles multiple keywords
+    function matchesSearchTerms(text, searchTerms) {
+        if (!searchTerms.length) return true;
+        text = text.toLowerCase();
+        return searchTerms.every(term => text.includes(term));
+    }
+
+    function filterTable() {
+        // Clean and split search terms, handling multiple spaces
+        const searchTerms = searchInput.value
+            .toLowerCase()
+            .trim()
+            .split(/\s+/)
+            .filter(term => term.length > 0);
+
+        const departmentTerm = filterDepartment.value.toLowerCase();
+        const statusTerm = filterStatus.value.toLowerCase();
+        const yearTerm = filterYear.value.toLowerCase();
+        const projectTypeTerm = filterProjectType.value.toLowerCase();
+        const fundingAgencyTypeTerm = filterFundingAgencyType.value.toLowerCase();
+
+        // Get table and rows
+        const table = document.getElementById('projectsTable');
+        const tbody = table.getElementsByTagName('tbody')[0];
+        const rows = tbody.getElementsByTagName('tr');
+
+        Array.from(rows).forEach(row => {
+            const cells = row.getElementsByTagName('td');
+            if (cells.length === 0) return; // Skip if no cells (header row)
+
+            // Get values from relevant cells
+            const searchableFields = {
+                id: cells[0].textContent.trim(),
+                year: cells[1].textContent.trim(),
+                projectType: cells[2].textContent.trim(),
+                fundingAgencyType: cells[3].textContent.trim(),
+                piName: cells[4].textContent.trim(),
+                piPSRN: cells[5].textContent.trim(),
+                piDesignation: cells[6].textContent.trim(),
+                piCampus: cells[7].textContent.trim(),
+                piDepartment: cells[8].textContent.trim(),
+                fundingAgency: cells[39].textContent.trim(),
+                projectName: cells[42].textContent.trim(),
+                sanctionOrder: cells[50].textContent.trim(),
+                status: cells[53].textContent.trim()
+            };
+
+            // Combine all searchable text
+            const searchableText = Object.values(searchableFields).join(' ');
+
+            // Check if row matches all filters
+            const matchesSearch = matchesSearchTerms(searchableText, searchTerms);
+
+            const matchesDepartment = !departmentTerm || 
+                searchableFields.piDepartment.toLowerCase().includes(departmentTerm);
+
+            const matchesStatus = !statusTerm || 
+                searchableFields.status.toLowerCase().includes(statusTerm);
+
+            const matchesYear = !yearTerm || 
+                searchableFields.year.toLowerCase().includes(yearTerm);
+
+            const matchesProjectType = !projectTypeTerm || 
+                searchableFields.projectType.toLowerCase().includes(projectTypeTerm);
+
+            const matchesFundingAgencyType = !fundingAgencyTypeTerm || 
+                searchableFields.fundingAgencyType.toLowerCase().includes(fundingAgencyTypeTerm);
+
+            // Show/hide row based on all filters
+            if (matchesSearch && matchesDepartment && matchesStatus && 
+                matchesYear && matchesProjectType && matchesFundingAgencyType) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Update results count or show no results message
+        updateResultsCount();
+    }
+
+    // Function to update results count
+    function updateResultsCount() {
+        const table = document.getElementById('projectsTable');
+        const tbody = table.getElementsByTagName('tbody')[0];
+        const visibleRows = Array.from(tbody.getElementsByTagName('tr'))
+            .filter(row => row.style.display !== 'none').length;
+
+        // Create or update results count element
+        let resultCount = document.getElementById('resultCount');
+        if (!resultCount) {
+            resultCount = document.createElement('div');
+            resultCount.id = 'resultCount';
+            resultCount.className = 'mt-2 text-muted';
+            table.parentNode.insertBefore(resultCount, table);
+        }
+
+        // Update the count text
+        resultCount.textContent = `Showing ${visibleRows} ${visibleRows === 1 ? 'result' : 'results'}`;
+    }
+
+    // Excel export functionality
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            const table = document.getElementById('projectsTable');
+            const wb = XLSX.utils.book_new();
+            
+            // Get visible rows only
+            const visibleRows = Array.from(table.querySelectorAll('tbody tr'))
+                .filter(row => row.style.display !== 'none');
+
+            // Create worksheet data
+            const wsData = [];
+            
+            // Add headers
+            const headers = Array.from(table.querySelectorAll('thead tr'))
+                .map(row => Array.from(row.cells).map(cell => cell.textContent.trim()));
+            wsData.push(...headers);
+
+            // Add visible rows data
+            visibleRows.forEach(row => {
+                const rowData = Array.from(row.cells)
+                    .slice(0, -1) // Exclude the actions column
+                    .map(cell => cell.textContent.trim());
+                wsData.push(rowData);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            // Add column widths and styling
+            ws['!cols'] = Array(wsData[0].length).fill({ wch: 15 });
+            
+            // Add the worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, "Projects List");
+            
+            // Generate and download the file with timestamp
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            XLSX.writeFile(wb, `Projects_List_${timestamp}.xlsx`);
+        });
+    }
+
+    // Initial filter on page load
+    filterTable();
+});
+</script>
+
+{% endblock %}
